@@ -1,0 +1,21 @@
+[Unit]
+Description=AirGuard web_service (dashboard HTTP/WebSocket + REST API)
+After=network-online.target mosquitto.service
+Wants=network-online.target mosquitto.service
+
+[Service]
+Type=simple
+User=aq
+Group=aq
+WorkingDirectory=/opt/aq-monitor
+ExecStart=/opt/aq-monitor/build/bin/aq-web -l http://0.0.0.0:8080 -b localhost -p 1883 -d /opt/aq-monitor/data/airguard.db -r /opt/aq-monitor/web_service/static
+Restart=on-failure
+RestartSec=3
+# Han che quyen: chi ghi vao thu muc data
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/opt/aq-monitor/data
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

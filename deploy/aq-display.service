@@ -1,0 +1,21 @@
+[Unit]
+Description=AirGuard display_service (OLED SPI, LED, coi, nut)
+After=mosquitto.service
+Wants=mosquitto.service
+
+[Service]
+Type=simple
+User=aq
+Group=aq
+SupplementaryGroups=spi gpio
+WorkingDirectory=/opt/aq-monitor
+ExecStart=/opt/aq-monitor/build/bin/aq-display
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/opt/aq-monitor/data
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,21 @@
+[Unit]
+Description=AirGuard ota_agent (cap nhat model an toan)
+After=mosquitto.service
+Wants=mosquitto.service
+
+[Service]
+Type=simple
+User=aq
+Group=aq
+# (khong can nhom phan cung)
+WorkingDirectory=/opt/aq-monitor
+ExecStart=/opt/aq-monitor/build/bin/aq-ota
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/opt/aq-monitor/models
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

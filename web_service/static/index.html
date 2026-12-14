@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AirGuard – Giám sát chất lượng không khí</title>
+<style>
+  :root { --ink:#152d43; --muted:#5b6b7b; --line:#dfe5ec; --bg:#f4f6f9; --blue:#003466; --red:#c01f32; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--ink); background:var(--bg); }
+  header { background:var(--blue); color:#fff; padding:12px 18px; display:flex; align-items:center; gap:12px; border-bottom:4px solid var(--red); }
+  header h1 { font-size:18px; margin:0; font-weight:600; flex:1; }
+  .pill { font-size:12px; padding:3px 10px; border-radius:99px; background:#ffffff22; white-space:nowrap; }
+  .pill.ok::before, .pill.bad::before { content:"●"; margin-right:6px; }
+  .pill.ok::before { color:#3ddc84; } .pill.bad::before { color:#ff6b6b; }
+  nav { display:flex; gap:4px; padding:8px 14px 0; background:#fff; border-bottom:1px solid var(--line); overflow-x:auto; }
+  nav button { border:0; background:none; padding:10px 14px; font-size:14px; color:var(--muted); border-bottom:3px solid transparent; cursor:pointer; white-space:nowrap; }
+  nav button.active { color:var(--blue); border-color:var(--blue); font-weight:600; }
+  main { padding:16px; max-width:1100px; margin:0 auto; }
+  section { display:none; } section.active { display:block; }
+  .banner { border-radius:12px; padding:14px 18px; color:#fff; margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
+  .banner b { font-size:22px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:12px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:14px; border-top:6px solid #ccc; }
+  .card .k { font-size:13px; color:var(--muted); }
+  .card .v { font-size:30px; font-weight:700; margin:4px 0; }
+  .card .u { font-size:13px; color:var(--muted); font-weight:400; }
+  .card .lv { font-size:12px; }
+  .box { background:#fff; border:1px solid var(--line); border-radius:12px; padding:14px; margin-top:14px; }
+  .box h3 { margin:0 0 8px; font-size:15px; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  select, button.act { font-size:14px; padding:8px 12px; border-radius:8px; border:1px solid var(--line); background:#fff; }
+  button.act { background:var(--blue); color:#fff; border-color:var(--blue); cursor:pointer; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th, td { text-align:left; padding:8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--muted); font-weight:600; font-size:12px; }
+  .muted { color:var(--muted); font-size:13px; }
+  .fb button { font-size:12px; padding:4px 8px; border-radius:6px; border:1px solid var(--line); background:#fff; cursor:pointer; }
+  .fb .on { background:var(--blue); color:#fff; }
+  .chart-wrap { position:relative; height:320px; }
+  .log { font-family: ui-monospace, monospace; font-size:12px; max-height:220px; overflow:auto; background:#0f1b2a; color:#cfe3ff; padding:10px; border-radius:8px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>AirGuard · Giám sát chất lượng không khí</h1>
+  <span id="ws" class="pill bad">WebSocket</span>
+  <span id="broker" class="pill bad">MQTT</span>
+</header>
+<nav>
+  <button data-tab="tong-quan" class="active">Tổng quan</button>
+  <button data-tab="bieu-do">Biểu đồ</button>
+  <button data-tab="bat-thuong">Sự kiện bất thường</button>
+  <button data-tab="cai-dat">Cài đặt</button>
+</nav>
+<main>
+  <section id="tong-quan" class="active">
+    <div id="banner" class="banner" style="background:#8a99a8">
+      <div><div class="muted" style="color:#fff">Cấp độ chung (aq/state)</div><b id="lvName">Đang chờ dữ liệu…</b></div>
+      <div id="lvAlert" class="pill">—</div>
+    </div>
+    <div class="grid" id="cards"></div>
+    <div class="box">
+      <h3>Dự báo (aq/forecast)</h3>
+      <div id="forecast" class="muted">Chưa có dự báo.</div>
+    </div>
+    <div class="box">
+      <h3>Trạng thái dịch vụ (aq/sys/+) và model (aq/ota/status)</h3>
+      <div id="services" class="muted">—</div>
+    </div>
+  </section>
+
+  <section id="bieu-do">
+    <div class="box">
+      <div class="row">
+        <select id="metric">
+          <option value="pm25">PM2.5 (µg/m³)</option><option value="pm10">PM10 (µg/m³)</option>
+          <option value="co2">CO₂ (ppm)</option><option value="temp">Nhiệt độ (°C)</option><option value="rh">Độ ẩm (%RH)</option>
+        </select>
+        <select id="hours"><option value="24">24 giờ</option><option value="168">7 ngày</option></select>
+        <span class="muted" id="histInfo"></span>
+      </div>
+      <div class="chart-wrap"><canvas id="chart"></canvas></div>
+      <div class="muted">Nét liền: lịch sử từ SQLite (GET /api/history). Nét đứt: dự báo +30/+60 phút mới nhất.</div>
+    </div>
+  </section>
+
+  <section id="bat-thuong">
+    <div class="box">
+      <h3>Sự kiện bất thường</h3>
+      <table><thead><tr><th>Thời điểm</th><th>Nguyên nhân</th><th>Bằng chứng</th><th>Tin cậy</th><th>Đúng/Sai?</th></tr></thead>
+      <tbody id="events"><tr><td colspan="5" class="muted">Chưa có sự kiện.</td></tr></tbody></table>
+      <div class="muted">Nhãn đúng/sai được lưu vào SQLite để huấn luyện lại mô hình.</div>
+    </div>
+  </section>
+
+  <section id="cai-dat">
+    <div class="box">
+      <h3>Profile người dùng</h3>
+      <div class="row">
+        <select id="profile"></select>
+        <button class="act" id="saveProfile">Áp dụng</button>
+        <span id="profileMsg" class="muted"></span>
+      </div>
+      <div class="muted">Áp dụng → POST /api/profile → publish aq/config/profile (retain) → màn hình OLED và cảnh báo đổi theo.</div>
+    </div>
+    <div class="box">
+      <h3>Cập nhật model AI</h3>
+      <div class="row">
+        <button class="act" id="otaCheck">Kiểm tra cập nhật</button>
+        <span id="otaMsg" class="muted"></span>
+      </div>
+    </div>
+    <div class="box">
+      <h3>Nhật ký tin nhắn MQTT gần nhất</h3>
+      <div class="log" id="log"></div>
+    </div>
+  </section>
+</main>
+<script src="vendor/chart.umd.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

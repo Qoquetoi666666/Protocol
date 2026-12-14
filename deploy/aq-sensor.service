@@ -1,0 +1,21 @@
+[Unit]
+Description=AirGuard sensor_service (PMS5003 UART + SCD41 I2C)
+After=mosquitto.service
+Wants=mosquitto.service
+
+[Service]
+Type=simple
+User=aq
+Group=aq
+SupplementaryGroups=dialout i2c
+WorkingDirectory=/opt/aq-monitor
+ExecStart=/opt/aq-monitor/build/bin/aq-sensor
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/opt/aq-monitor/data
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target
