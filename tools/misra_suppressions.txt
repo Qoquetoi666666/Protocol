@@ -1,0 +1,11 @@
+# Danh sach ngoai le MISRA C:2012 da duyet - giai thich day du trong docs/MISRA_C.md
+# Cu phap cppcheck: <rule-id>:<file>
+# DEV-04: <time.h> chi duoc dung trong aq_time.c (timestamp ISO 8601 la hop dong du lieu)
+misra-c2012-21.10:*/aq_time.c
+# DEV-06 (Advisory 8.7, 2.5): module tach rieng de kiem thu don vi; ham/macro dung o file khac va tests/
+misra-c2012-8.7:*/web_validate.c
+misra-c2012-8.7:*/aq_buf.c
+misra-c2012-8.7:*/aq_time.c
+misra-c2012-2.5:*/web_validate.h
+misra-c2012-2.5:*/aq_time.h
+misra-c2012-2.5:*/aq_topics.h

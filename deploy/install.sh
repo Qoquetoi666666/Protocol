@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# install.sh - Cai dat AirGuard (aq-monitor) len Raspberry Pi 5 - Nguoi 4
+# install.sh - Cai dat AirGuard (aq-monitor) len Raspberry Pi 5
 # Dung: sudo ./deploy/install.sh   (chay tu thu muc goc repo)
 set -euo pipefail
 

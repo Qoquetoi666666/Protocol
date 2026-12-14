@@ -1,7 +1,6 @@
 /*
  * aq_topics.h - Hop dong topic MQTT cua AirGuard (aq-monitor)
  *
- * Nguoi phu trach: Nguoi 4 (Le Xuan Huan) - giao thuc truyen tin & giam sat.
  * Nguon: "So do khoi May do chat luong khong khi AI", muc 4.
  *
  * Quy tac:
@@ -22,7 +21,7 @@
 #define AQ_TOPIC_PROFILE        "aq/config/profile"  /* web_service, retain          */
 #define AQ_TOPIC_OTA_STATUS     "aq/ota/status"      /* ota_agent, retain            */
 
-/* ---- Topic bo sung (de xuat cua Nguoi 4, can nhom xac nhan) ---------- */
+/* ---- Topic bo sung (bo sung cho chuc nang kiem tra cap nhat) ---------- */
 /* Lenh "Kiem tra cap nhat" tu web gui sang ota_agent. KHONG retain de
  * lenh cu khong bi phat lai moi khi ota_agent khoi dong lai.            */
 #define AQ_TOPIC_OTA_CMD        "aq/ota/cmd"

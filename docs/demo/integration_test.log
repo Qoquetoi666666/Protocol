@@ -1,0 +1,19 @@
+== Kiem thu tich hop web_service ==
+  PASS  T01 web_service ket noi broker                 broker=True
+  PASS  T02 /api/latest du topic tu fake_publisher     7 topic trong cache
+  PASS  T03 phuc vu giao dien tinh /                   HTTP 200
+  PASS  T04 bo goi sai hop dong JSON                   mqtt_dropped +2
+  PASS  T05 lich su 24 h theo phut                     1439 diem
+  PASS  T06 lich su 7 ngay gop 10 phut                 1009 diem
+  PASS  T07 chan chen SQL qua metric                   HTTP 400
+  PASS  T08 chan hours ngoai 1..168 / tran so          HTTP 400
+  PASS  T09 aq/anomaly duoc luu SQLite                 cause=nau_an
+  PASS  T10 gan nhan dung/sai cho su kien              HTTP 200, feedback=True
+  PASS  T11 tu choi profile la                         HTTP 400
+  PASS  T12 doi profile -> aq/config/profile retain    HTTP 200, broker giu: {"ts":"2026-12-14T21:03:26+07:00","profile":"tre_em","source":"web_service"}
+  PASS  T13 nut kiem tra cap nhat -> aq/ota/cmd        HTTP 202, {"ts":"2026-12-14T21:03:26+07:00","cmd":"check"}
+  PASS  T14 aq/ota/cmd khong bi retain                 client moi nhan: ''
+  PASS  T15 WebSocket gui snapshot khi mo              9 ban tin
+  PASS  T16 WebSocket day realtime tin MQTT moi        nhan 1 ban tin pm25=77.7
+  PASS  T17 kill -9 -> Last Will 'offline'             sau 0 s
+---- 17 dat, 0 that bai ----

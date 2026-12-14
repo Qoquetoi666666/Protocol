@@ -1,6 +1,6 @@
 /*
  * fake_publisher.c - Ban JSON gia lap dung hop dong MQTT len Mosquitto
- * Nguoi 4 (Le Xuan Huan). Giup 4 nguoi test song song khi chua co phan cung.
+ * Giup cac khoi test song song khi chua co phan cung.
  *
  * Build: gcc -O2 -I../common/include -o fake_publisher fake_publisher.c -lmosquitto -lm
  * Chay : ./fake_publisher [-b host] [-p port] [-s binh_thuong|nau_an|dong_nguoi]

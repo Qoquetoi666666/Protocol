@@ -1,4 +1,4 @@
-/* AirGuard dashboard – Người 4 (Lê Xuân Huấn)
+/* AirGuard dashboard
  * Nhận dữ liệu realtime qua WebSocket /ws, lịch sử và cài đặt qua REST /api/*.
  */
 "use strict";

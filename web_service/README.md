@@ -1,4 +1,4 @@
-# web_service – Dashboard giám sát AirGuard (Người 4 – Lê Xuân Huấn)
+# web_service – Dashboard giám sát AirGuard
 
 Web server nhúng viết bằng C: nghe toàn bộ `aq/#` trên Mosquitto, đẩy realtime qua WebSocket,
 cung cấp REST API đọc lịch sử SQLite, đổi profile và gửi lệnh kiểm tra cập nhật model.
@@ -7,7 +7,7 @@ cung cấp REST API đọc lịch sử SQLite, đổi profile và gửi lệnh k
 - MQTT: libmosquitto · JSON: cJSON 1.7.18 (`common/src/`, MIT) · CSDL: sqlite3
 - Giao diện: `static/index.html`, `static/app.js`, Chart.js 4.4.6 chép sẵn trong `static/vendor/` (MIT) – không cần Internet
 
-Hợp đồng topic và payload: [`docs/nguoi4/mqtt_contract.md`](../docs/nguoi4/mqtt_contract.md).
+Hợp đồng topic và payload: [`docs/mqtt_contract.md`](../docs/mqtt_contract.md).
 
 ## Build và chạy
 
@@ -47,13 +47,31 @@ nên callback MQTT và handler HTTP dùng chung cache/SQLite mà không cần mu
 (backoff 1 → 30 s). Gói tin không phải JSON object bị bỏ và đếm trong `/api/health`.
 Last Will `aq/sys/web_service = offline` (retain) báo cho các dịch vụ khác khi web chết.
 
-## Đã chạy thử (laptop Ubuntu, Mosquitto 2.0.22, dữ liệu giả lập – 14/12/2026)
+## MISRA C:2012
 
-- Build `-Wall -Wextra` không cảnh báo.
-- `fake_publisher` → `/api/latest` đủ topic; gói `not json` bị bỏ (`mqtt_dropped = 1`).
-- `/api/history` 24 h trả 1439 điểm, 7 ngày trả 1009 điểm gộp; metric lạ / profile lạ → 400.
-- `POST /api/profile` → `mosquitto_sub` nhận bản tin retain; `POST /api/ota/check` → `aq/ota/cmd`.
-- `kill -9` tiến trình → broker phát `aq/sys/web_service offline`.
+Mã của `web_service` (5 file: `main.c`, `api_handlers.c`, `web_validate.c`, `aq_buf.c`, `aq_time.c`) tuân thủ MISRA C:2012,
+kiểm tra bằng cppcheck 2.19 + misra addon. Quy ước và danh sách ngoại lệ DEV-01…DEV-06: [`docs/MISRA_C.md`](../docs/MISRA_C.md).
 
-**Chưa làm:** chạy trên Pi 5 thật; nối với sensor_service / display_service / ota_agent thật;
-khớp tên bảng phút với Người 2.
+```bash
+make -C web_service misra      # = tools/misra_check.sh
+```
+
+## Kiểm thử
+
+```bash
+make -C web_service test              # unit test, build với ASan + UBSan
+web_service/tests/integration_test.sh # Mosquitto thật + aq-web + fake_publisher
+tools/demo.sh                         # chạy demo dashboard (kịch bản nấu ăn)
+```
+
+## Kết quả đã chạy (laptop Ubuntu, Mosquitto 2.0.22, dữ liệu giả lập – 14/12/2026)
+
+| Hạng mục | Kết quả |
+|---|---|
+| Build `-Wall -Wextra -Wconversion -Wshadow -Wpedantic -Werror` | Không cảnh báo |
+| `make misra` | 0 vi phạm ngoài DEV-01…DEV-06 |
+| `make test` (ASan + UBSan) | 21/21 hàm kiểm thử đạt (73 phép kiểm tra) |
+| `tests/integration_test.sh` | 17/17 tình huống đạt (T01–T17) |
+
+Integration test phát hiện một lỗi thật (T07): tham số `metric` dài hơn bộ đệm bị bỏ qua và dùng giá trị mặc định (HTTP 200).
+Đã sửa `query_var()` để trả 400. `kill -9` tiến trình → broker phát Last Will `offline` ngay (T17).

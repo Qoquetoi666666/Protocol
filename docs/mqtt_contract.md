@@ -1,6 +1,5 @@
 # Hợp đồng truyền tin MQTT – AirGuard (aq-monitor)
 
-Người phụ trách: **Người 4 – Lê Xuân Huấn** (giao thức truyền tin & giao diện giám sát).
 Nguồn gốc: *Sơ đồ khối máy đo chất lượng không khí tích hợp AI*, mục 4 và 7. Bản trong mã: `common/include/aq_topics.h`.
 
 ## 1. Broker
@@ -27,7 +26,7 @@ Nguồn gốc: *Sơ đồ khối máy đo chất lượng không khí tích hợ
 | `aq/ota/cmd` ★ | web_service | khi bấm | 1 | **không** | lệnh "Kiểm tra cập nhật" |
 | `aq/sys/<dịch_vụ>` ★ | mọi dịch vụ | khi đổi | 1 | **có** | `online` / `offline` (Last Will) |
 
-★ = đề xuất bổ sung của Người 4, **cần cả nhóm xác nhận**. 7 topic còn lại giữ nguyên theo sơ đồ khối.
+★ = topic bổ sung cho lệnh kiểm tra cập nhật và giám sát dịch vụ. 7 topic còn lại giữ nguyên theo sơ đồ khối.
 
 ## 3. Payload
 
@@ -55,14 +54,14 @@ tên trường viết thường, không dấu. `cause` là khóa ổn định, `
 {"ts":"...","cmd":"check"}
 ```
 
-**Cần Người 1 xác nhận** – mẫu `aq/state` mà dashboard đang đọc (sơ đồ khối chưa ghi mẫu):
+Mẫu `aq/state` mà dashboard đọc:
 
 ```json
 {"ts":"...","level":3,"level_name":"Kém (nhóm nhạy cảm)","worst":"pm25","alert":"ALERT"}
 ```
 `level` 1..6 theo bảng mục 5; `alert` ∈ `NORMAL | PENDING | ALERT | MUTED | COOLDOWN`.
 
-**Cần Người 3 xác nhận** – mẫu `aq/ota/status`: dashboard hiển thị trường `version` (hoặc `model`) và `result`.
+Mẫu `aq/ota/status`: dashboard hiển thị trường `version` (hoặc `model`) và `result`.
 
 `aq/sys/<dịch_vụ>`: chuỗi trần `online` / `offline`, không phải JSON. Mỗi dịch vụ:
 
@@ -74,8 +73,8 @@ mosquitto_publish(mosq, NULL, "aq/sys/<ten>", 6, "online", 1, true); /* sau CONN
 ## 4. SQLite (`data/airguard.db`)
 
 - `web_service` **đọc** bảng phút của sensor_service: mặc định tên `sensor_minute(ts, pm1, pm25, pm10, co2, temp, rh)`,
-  `ts` dạng ISO như payload. Nếu `db_storage.c` của Người 2 dùng tên khác, build với
-  `make EXTRA_CFLAGS=-DAQ_DB_TABLE_MINUTE=\"ten_bang\"` hoặc thống nhất lại tên. **Cần Người 2 xác nhận.**
+  `ts` dạng ISO như payload. Tên bảng có thể đổi khi build:
+  `make EXTRA_CFLAGS=-DAQ_DB_TABLE_MINUTE=\"ten_bang\"`.
 - `web_service` **ghi** hai bảng riêng: `web_settings(key, value, updated)` và
   `anomaly_events(id, ts, model, score, cause, cause_vi, confidence, evidence, feedback)`.
-  Cột `feedback` (1 đúng / 0 sai / NULL chưa gắn) là nhãn để Người 3 train lại.
+  Cột `feedback` (1 đúng / 0 sai / NULL chưa gắn) là nhãn để khối AI huấn luyện lại.
