@@ -1,3 +1,5 @@
 build/
 data/*.db
 data/*.db-*
+data/dashboard_qr.png
+__pycache__/

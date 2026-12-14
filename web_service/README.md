@@ -61,8 +61,16 @@ make -C web_service misra      # = tools/misra_check.sh
 ```bash
 make -C web_service test              # unit test, build với ASan + UBSan
 web_service/tests/integration_test.sh # Mosquitto thật + aq-web + fake_publisher
-tools/demo.sh                         # chạy demo dashboard (kịch bản nấu ăn)
+python3 tools/seed_history.py data/airguard.db   # nạp 7 ngày lịch sử GIẢ LẬP cho tab Biểu đồ
+tools/demo.sh nau_an                  # demo: broker + aq-web + fake_publisher, in mã QR dashboard
+python3 web_service/tests/latency_ws.py <mosquitto_pub> <cổng_broker> <cổng_http>   # đo độ trễ cảnh báo
 ```
+
+`demo.sh` in mã QR của địa chỉ dashboard (cần `sudo apt install qrencode`) và lưu `data/dashboard_qr.png`;
+người xem phải ở cùng mạng Wi-Fi/LAN.
+
+**Giao thức dự phòng:** khi WebSocket mất kết nối, dashboard tự nối lại (1 → 15 s) và trong lúc chờ hỏi
+`GET /api/latest` mỗi 3 s (hiện “HTTP dự phòng”); nối lại được WebSocket thì dừng hỏi.
 
 ## Kết quả đã chạy (laptop Ubuntu, Mosquitto 2.0.22, dữ liệu giả lập – 14/12/2026)
 
@@ -72,6 +80,7 @@ tools/demo.sh                         # chạy demo dashboard (kịch bản nấ
 | `make misra` | 0 vi phạm ngoài DEV-01…DEV-06 |
 | `make test` (ASan + UBSan) | 21/21 hàm kiểm thử đạt (73 phép kiểm tra) |
 | `tests/integration_test.sh` | 17/17 tình huống đạt (T01–T17) |
+| `tests/latency_ws.py` (30 lần `aq/state` → WebSocket) | 30/30 tới nơi; trung vị 50,6 ms, p95 51,1 ms |
 
 Integration test phát hiện một lỗi thật (T07): tham số `metric` dài hơn bộ đệm bị bỏ qua và dùng giá trị mặc định (HTTP 200).
 Đã sửa `query_var()` để trả 400. `kill -9` tiến trình → broker phát Last Will `offline` ngay (T17).

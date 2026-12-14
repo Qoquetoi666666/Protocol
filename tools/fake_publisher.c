@@ -58,6 +58,7 @@ int main(int argc, char **argv)
 {
     const char *host = AQ_MQTT_HOST_DEFAULT, *scen = "binh_thuong";
     int port = AQ_MQTT_PORT_DEFAULT, n = -1, period_ms = 5000, opt;
+    setvbuf(stdout, NULL, _IOLBF, 0);   /* in tung dong ngay, ke ca khi qua pipe */
     while ((opt = getopt(argc, argv, "b:p:s:n:t:")) != -1) {
         if (opt == 'b') host = optarg;
         else if (opt == 'p') port = atoi(optarg);

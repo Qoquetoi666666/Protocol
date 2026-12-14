@@ -186,11 +186,33 @@ function onMessage(topic, data) {
   else if (topic === "aq/config/profile" && $("profile").value !== data.profile) loadProfile();
   else if (topic.startsWith("aq/sys/")) { state.sys[topic.slice(7)] = data.status; renderServices(); }
 }
+/* Dự phòng: khi WebSocket mất (mạng chặn WS, web khởi động lại...), hỏi
+ * GET /api/latest mỗi 3 s; chỉ xử lý topic có nội dung mới. Có WS lại thì dừng. */
+let poll = null;
+const seen = {};
+async function pollLatest() {
+  try {
+    const j = await (await fetch("/api/latest")).json();
+    for (const [t, d] of Object.entries(j.topics)) {
+      const k = JSON.stringify(d);
+      if (seen[t] !== k) { seen[t] = k; onMessage(t, d); }
+    }
+  } catch (_) {}
+}
+function startPoll() {
+  if (poll) return;
+  $("ws").textContent = "HTTP dự phòng";
+  pollLatest(); poll = setInterval(pollLatest, 3000);
+}
+function stopPoll() {
+  if (poll) { clearInterval(poll); poll = null; }
+  $("ws").textContent = "WebSocket";
+}
 let backoff = 1000;
 function connect() {
   const ws = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ws`);
-  ws.onopen = () => { $("ws").className = "pill ok"; backoff = 1000; };
-  ws.onclose = () => { $("ws").className = "pill bad"; setTimeout(connect, backoff); backoff = Math.min(backoff * 2, 15000); };
+  ws.onopen = () => { $("ws").className = "pill ok"; backoff = 1000; stopPoll(); };
+  ws.onclose = () => { $("ws").className = "pill bad"; startPoll(); setTimeout(connect, backoff); backoff = Math.min(backoff * 2, 15000); };
   ws.onmessage = (ev) => { try { const m = JSON.parse(ev.data); onMessage(m.topic, m.data); } catch (_) {} };
 }
 async function health() {
